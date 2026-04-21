@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    width: 14px; height: 14px;
+    background: var(--accent2);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--accent2);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.25s ease;
+    opacity: 0.5;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+    gap: 40px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(77,150,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,107,107,0.1) 0%, transparent 70%);
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  .blob1 { width: 400px; height: 400px; background: var(--accent4); top: -100px; right: 100px; animation-delay: 0s; }
+  .blob2 { width: 300px; height: 300px; background: var(--accent1); bottom: 0; right: 300px; animation-delay: -3s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,217,61,0.12);
+    border: 1px solid rgba(255,217,61,0.3);
+    color: var(--accent2);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1.hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    animation: fadeUp 0.6s ease 0.1s both;
+    margin-bottom: 12px;
+  }
+  .highlight { color: var(--accent1); }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .hero-chips {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    border: 1px solid;
+    font-weight: 500;
+  }
+  .chip-red { color: var(--accent1); border-color: rgba(255,107,107,0.4); background: rgba(255,107,107,0.08); }
+  .chip-green { color: var(--accent3); border-color: rgba(107,203,119,0.4); background: rgba(107,203,119,0.08); }
+  .chip-blue { color: var(--accent4); border-color: rgba(77,150,255,0.4); background: rgba(77,150,255,0.08); }
+  .chip-yellow { color: var(--accent2); border-color: rgba(255,217,61,0.4); background: rgba(255,217,61,0.08); }
+
+  .hero-buttons {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  .btn-primary {
+    padding: 14px 28px;
+    background: var(--accent1);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,107,0.3); }
+  .btn-ghost {
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: none;
+    transition: border-color 0.2s, background 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--accent4); background: rgba(77,150,255,0.06); }
+
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; align-items: center;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .profile-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    width: 340px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent4));
+  }
+
+  .profile-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent4));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: white;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .profile-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .profile-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+
+  .profile-stat {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-value { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+  .stat-value.yellow { color: var(--accent2); }
+  .stat-value.green { color: var(--accent3); }
+  .stat-value.red { color: var(--accent1); }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    animation: floatBadge 4s ease-in-out infinite;
+  }
+  .badge-1 { top: -20px; right: -20px; color: var(--accent3); animation-delay: -1s; }
+  .badge-2 { bottom: -20px; left: -20px; color: var(--accent2); animation-delay: -2.5s; }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  section { padding: 100px 60px; position: relative; }
+
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 56px;
+  }
+
+  .about { background: var(--surface); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .about-text { font-size: 1.05rem; line-height: 1.8; color: rgba(240,240,248,0.8); }
+  .about-text p + p { margin-top: 16px; }
+
+  .about-skills h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+  .skill-pill {
+    padding: 7px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--text);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .skill-pill:hover { border-color: var(--accent4); color: var(--accent4); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: none;
+  }
+  .project-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0; transition: opacity 0.3s; border-radius: 20px;
+  }
+  .project-card:hover::before { opacity: 1; }
+  .card-jan::before { background: radial-gradient(circle at top right, rgba(77,150,255,0.06), transparent 70%); }
+  .card-event::before { background: radial-gradient(circle at top right, rgba(107,203,119,0.06), transparent 70%); }
+
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    opacity: 0.06;
+    position: absolute;
+    top: 16px; right: 24px;
+    line-height: 1;
+  }
+
+  .project-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+  .icon-blue { background: rgba(77,150,255,0.15); }
+  .icon-green { background: rgba(107,203,119,0.15); }
+
+  .project-title { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+  .project-sub { font-size: 0.8rem; color: var(--accent2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; font-weight: 600; }
+  .project-desc { font-size: 0.9rem; line-height: 1.7; color: rgba(240,240,248,0.7); margin-bottom: 24px; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .tag {
+    padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+    background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border);
+  }
+
+  .project-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; font-weight: 700; text-decoration: none;
+    font-family: 'Syne', sans-serif; transition: gap 0.2s;
+  }
+  .project-link:hover { gap: 12px; }
+  .project-link.blue { color: var(--accent4); }
+  .project-link.green { color: var(--accent3); }
+
+  .achievements { background: var(--surface); }
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+
+  .ach-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; position: relative; overflow: hidden;
+    transition: transform 0.25s;
+  }
+  .ach-card:hover { transform: translateY(-4px); }
+  .ach-icon { font-size: 2rem; margin-bottom: 14px; }
+  .ach-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .ach-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .ach-year {
+    position: absolute; top: 20px; right: 20px;
+    font-size: 0.72rem; color: var(--accent2); font-weight: 600;
+    background: rgba(255,217,61,0.1); padding: 3px 8px; border-radius: 4px;
+  }
+
+  .contact-inner { max-width: 600px; text-align: center; margin: 0 auto; }
+  .contact-inner .section-label, .contact-inner .section-title { text-align: center; }
+  .contact-inner .section-title { margin-bottom: 20px; }
+  .contact-desc { color: var(--muted); font-size: 1rem; line-height: 1.7; margin-bottom: 40px; }
+  .contact-methods { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .contact-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px; font-size: 0.9rem; transition: border-color 0.2s;
+  }
+  .contact-item:hover { border-color: var(--accent4); }
+  .contact-item .ci-icon { font-size: 1.1rem; }
+
+  footer {
+    padding: 32px 60px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--muted); font-size: 0.82rem;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; color: var(--accent2); font-size: 0.95rem; }
+
+  .scroll-line {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    z-index: 200; transition: width 0.1s;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 0 60px; }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+    .hero-visual { display: none; }
+    section { padding: 70px 24px; }
+    nav { padding: 16px 24px; }
+    .about-grid { grid-template-columns: 1fr; }
+    footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
+    .divider { margin: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scroll-line" id="scrollLine"></div>
+
+<nav>
+  <div class="nav-logo">Dheiya Dutt Upadhyay</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#achievements">Wins</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">👋 Hey there — Welcome to my space</div>
+    <h1 class="hero-name">Dheiya<br><span class="highlight">Dutt</span><br>Upadhyay</h1>
+    <p class="hero-sub">CS student @ KIIT · Full-stack builder · Community leader · I turn ideas into things that actually work.</p>
+    <div class="hero-chips">
+      <span class="chip chip-blue">⚛️ React</span>
+      <span class="chip chip-green">🍃 Node.js</span>
+      <span class="chip chip-yellow">🗄️ MongoDB</span>
+      <span class="chip chip-red">🗺️ MapBox</span>
+      <span class="chip chip-blue">🔐 JWT Auth</span>
+    </div>
+    <div class="hero-buttons">
+      <a href="#projects" class="btn-primary">See My Work →</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div style="position:relative;">
+      <div class="profile-card">
+        <div class="profile-avatar">Dheiya<br>Dutt</div>
+        <div class="profile-name">Dheiya Dutt Upadhyay</div>
+        <div class="profile-title">Full Stack Dev · CSE @ KIIT</div>
+        <div class="profile-stat">
+          <span class="stat-label">GPA</span>
+          <span class="stat-value yellow">9.04 / 10</span>
+        </div>
+        <div class="profile-stat">
+          <span class="stat-label">SIH Placement</span>
+          <span class="stat-value green">Top 6 / 520 teams</span>
+        </div>
+        <div class="profile-stat">
+          <span class="stat-label">Graduating</span>
+          <span class="stat-value red">2027</span>
+        </div>
+      </div>
+      <div class="floating-badge badge-1">🏆 SIH 2025 Finalist</div>
+      <div class="floating-badge badge-2">📍 New Delhi</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="about" id="about">
+  <div class="section-label">Who am I</div>
+  <div class="section-title">A bit about<br>my story ✨</div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm Dheiya — a Computer Science student at KIIT with a 9.04 GPA and a genuine love for building things. I don't just write code; I build platforms that <em>mean something</em> — whether that's helping citizens report civic issues or making event management less of a headache.</p>
+      <p>Beyond the screen, I've led community initiatives as an Impact Leader at Humari Pahchan NGO — organizing fundraisers, designing posters, writing content, and showing up for people. I believe the best engineers are the ones who care about the world outside the IDE.</p>
+      <p>I'm currently a B.Tech student graduating in 2027, always hunting for the next challenge that pushes me to grow — technically and as a human. 🚀</p>
+    </div>
+    <div class="about-skills">
+      <h3>Tech Stack</h3>
+      <div class="skill-pills">
+        <span class="skill-pill">React.js</span>
+        <span class="skill-pill">Node.js</span>
+        <span class="skill-pill">Express</span>
+        <span class="skill-pill">MongoDB</span>
+        <span class="skill-pill">Tailwind CSS</span>
+        <span class="skill-pill">MapBox</span>
+        <span class="skill-pill">Leaflet.js</span>
+        <span class="skill-pill">JWT Auth</span>
+        <span class="skill-pill">REST APIs</span>
+        <span class="skill-pill">RBAC</span>
+      </div>
+      <h3>Soft Skills</h3>
+      <div class="skill-pills">
+        <span class="skill-pill">Public Speaking</span>
+        <span class="skill-pill">Team Leadership</span>
+        <span class="skill-pill">Content Writing</span>
+        <span class="skill-pill">Community Engagement</span>
+        <span class="skill-pill">Adaptability</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="projects">
+  <div class="section-label">What I've built</div>
+  <div class="section-title">Projects that<br>I'm proud of 🛠️</div>
+  <div class="projects-grid">
+
+    <div class="project-card card-jan">
+      <div class="project-num">01</div>
+      <div class="project-icon icon-blue">🗺️</div>
+      <div class="project-title">JanMitra</div>
+      <div class="project-sub">Civic Issue Reporting Platform · 2025</div>
+      <div class="project-desc">
+        A real-time civic engagement platform where citizens can report and track local issues — potholes, broken streetlights, water leaks, you name it. Built with interactive maps so you can literally pin the problem on the map. Finished 6th out of 520 teams at Smart India Hackathon with this one.
+      </div>
+      <div class="project-tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Tailwind</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Express</span>
+        <span class="tag">MongoDB</span>
+        <span class="tag">MapBox</span>
+        <span class="tag">Leaflet.js</span>
+      </div>
+      <a href="https://drive.google.com/drive/folders/17T1GmpnV6RHzhbZMgO7UZldKu_d8eI37?usp=sharing" target="_blank" class="project-link blue">
+        View Project ↗
+      </a>
+    </div>
+
+    <div class="project-card card-event">
+      <div class="project-num">02</div>
+      <div class="project-icon icon-green">📅</div>
+      <div class="project-title">EventForge</div>
+      <div class="project-sub">Role-Based Event Management · 2026</div>
+      <div class="project-desc">
+        A full-stack event management system designed for academic institutions. It handles the full event lifecycle — from creation to registration to approvals — with role-based access so admins, organizers, and attendees each see exactly what they need. Real-time capacity validation means no more overbooking nightmares.
+      </div>
+      <div class="project-tags">
+        <span class="tag">React</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Express</span>
+        <span class="tag">MongoDB</span>
+        <span class="tag">JWT</span>
+        <span class="tag">RBAC</span>
+        <span class="tag">REST API</span>
+      </div>
+      <span class="project-link green" style="cursor:none;">Full Stack Build ✓</span>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="achievements" id="achievements">
+  <div class="section-label">Highlights</div>
+  <div class="section-title">Wins &<br>milestones 🏆</div>
+  <div class="ach-grid">
+    <div class="ach-card">
+      <div class="ach-year">2026</div>
+      <div class="ach-icon">🏅</div>
+      <div class="ach-title">Smart India Hackathon</div>
+      <div class="ach-desc">Secured 6th place out of 520 competing teams with team Code4Earth. Built JanMitra — a civic issue platform that wowed the judges.</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-year">KIIT</div>
+      <div class="ach-icon">⭐</div>
+      <div class="ach-title">9.04 CGPA</div>
+      <div class="ach-desc">Maintaining a strong academic record at one of India's top tech institutes while building real-world projects on the side.</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-year">2023</div>
+      <div class="ach-icon">💚</div>
+      <div class="ach-title">NGO Impact Leader</div>
+      <div class="ach-desc">Led community initiatives at Humari Pahchan NGO — fundraising, content creation, poster design, and meaningful social engagement.</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-year">2022</div>
+      <div class="ach-icon">📚</div>
+      <div class="ach-title">91.6% in 12th Boards</div>
+      <div class="ach-desc">Scored 91.6% in Class 12 and 88.2% in Class 10 from Modern Convent School, New Delhi. Strong foundation, stronger ambitions.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-label">Let's connect</div>
+    <div class="section-title">Say hello! 👋</div>
+    <p class="contact-desc">Whether it's a job opportunity, a collaboration, or just a good conversation about tech — my inbox is always open. Let's build something cool together.</p>
+    <div class="contact-methods">
+      <div class="contact-item"><span class="ci-icon">📱</span><span>+91-9625419415</span></div>
+      <div class="contact-item"><span class="ci-icon">📍</span><span>New Delhi, India</span></div>
+      <div class="contact-item"><span class="ci-icon">🎓</span><span>KIIT, Odisha (2027)</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Dheiya Dutt Upadhyay</div>
+  <span>© 2026 Dheiya Dutt Upadhyay · Made with 💛 and a lot of caffeine</span>
+  <span>CSE · KIIT · Class of '27</span>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 7 + 'px';
+    cursor.style.top = my - 7 + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 20 + 'px';
+    ring.style.top = ry - 20 + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  const scrollLine = document.getElementById('scrollLine');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    scrollLine.style.width = pct + '%';
+  });
+</script>
+</body>
+</html>
